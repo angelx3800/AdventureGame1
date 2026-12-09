@@ -16,10 +16,14 @@ public class Program
 		Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
 		Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
 		Room innerHall = new Room("Inner Hall", "A quiet hall behind the workshop.");
+		Room antechamber = new Room("Antechamber", "A small stone chamber beside the entrance.");
 
 		entrance.Connect(EAST, gallery);
 		gallery.Connect(NORTH, archive);
 		gallery.Connect(EAST, storage);
+		entrance.Connect(WEST, antechamber);
+		archive.Connect(NORTH, antechamber);
+		entrance.AttachDoor(WEST, new Door("Wooden Door"));
 
 		Item oldCoin = new Item("Old Coin", "A tarnished coin stamped with a forgotten crest.");
 		Item copperRing = new Item("Copper Ring", "A small ring with a dull copper finish.");
