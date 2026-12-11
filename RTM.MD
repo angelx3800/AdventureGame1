@@ -1,42 +1,55 @@
 # Adventure Game Requirement Traceability Matrix
 
-This matrix maps references found in the course lesson guides and the [Lesson 10 verification report](Lesson%2010%20Verification.md) to the final implementation. Test files are in [AdventureGame.Tests](tests/AdventureGame.Tests). Lesson 10 records 98 passing tests. Compare this matrix against the official GDD before submission to confirm the exact scope, missing references, and demonstration order.
+The matrix traces the course requirement references available in the lesson guides and the [Lesson 10 verification report](Lesson%2010%20Verification.md) to the game implementation and its tests. The official Game Design Document (GDD) is needed to check requirements AGB-FR-017 through AGB-FR-019, confirm overall coverage, and verify the order of the Baseline Demonstration Scenario.
 
-| GDD reference | Behavior | Implementation | Verification evidence |
-| --- | --- | --- | --- |
-| AGB-FR-001 | Connect rooms in a dungeon graph | `Program.Main`, `Room.Connect` | `RoomTests`, `RoomConnectionTests` |
-| AGB-FR-002 | Display the current room and its visible contents | `Program.ShowRoom`, `LookCommand`, `GoCommand` | `DoorTests.RoomDisplay_ShowsDoorButConcealsUnlitArchive`, `GrueCommandTests` |
-| AGB-FR-003 | Move through an available passage | `GoCommand`, `Player.TryMove` | `PlayerTests` round trip, `GrueCommandTests.Door_UnlockAndRoundTrip_PreserveKeyAndDoorState` |
-| AGB-FR-004 | Reject invalid or blocked movement without relocating the player | `Player.TryMove` | `PlayerTests` missing exit and unsupported direction, `DoorTests.TryMove_RejectsClosedDoorWithoutChangingReturnDirection` |
-| AGB-FR-005 | Conceal room details in unlit darkness and show them when illuminated | `Program.ShowRoom`, `Program.HasLight` | `DarknessStateTests`, `LampTests`, `TreasureChestTests.Chest_IsHiddenInUnlitRoomAndDoesNotEnterItemCollection` |
-| AGB-FR-006 | Interrupt unsafe actions in darkness and allow the entry-route retreat or carried Lamp reactivation | Grue check in `Program.Main`, `Player.ReturnDirection` | `GrueCommandTests` covers unsafe input, malformed commands, retreat, alternate exit, and Lamp reactivation |
-| AGB-FR-007 | Toggle the Lamp and retain illumination while it is active in the room | `Lamp.TryUse`, `Program.HasLight` | `LampTests` active drop and switch-off, `GrueCommandTests` reactivation |
-| AGB-FR-008 | Store and display multiple collectible items in one room | `Room.PlaceItem`, `Room.Items`, `Program.ShowRoom` | `ItemTests` collection checks, Gallery in the demonstration |
-| AGB-FR-009 | Take a collectible from the current room | `TakeCommand`, `Player.TryTake` | `TakeTests` transfer and rejection, `TreasureChestTests` |
-| AGB-FR-010 | Carry and display several items | `Player.Inventory`, `InventoryCommand`, `Program.ShowInventory` | `TakeTests.TryTake_CarriesOriginalItemsFromDifferentRooms`, console inventory checks |
-| AGB-FR-011 | Drop an item in the current room | `DropCommand`, `Player.TryDrop` | `TakeTests.TryDrop_PersistsThroughTravelAndCanBeRetaken` |
-| AGB-FR-012 | Use an item carried by the player | `UseCommand`, `Player.FindItem` | `ItemUseTests` for carried and uncarried items |
-| AGB-FR-013 | Apply item-specific effects and report unsupported use | `Item.TryUse` and overrides in `Lamp`, `Potion`, and `Weapon` | `ItemUseTests` for overrides, default behavior, healing, and combat |
-| AGB-FR-014–016 | Open local doors or containers and enforce their key rules | `OpenCommand`, `IOpenable`, `Door`, `TreasureChest` | `DoorTests`, `TreasureChestTests`, Lesson 10 key checks |
-| AGB-FR-020 | Clear the guarded passage with the Weapon | `Weapon.TryUse`, `Goblin`, `Player.TryMove` | `ItemUseTests.Weapon_DefeatsLocalGoblinAndUnblocksInheritedMovement` |
-| AGB-FR-021 | Start with the Treasure in a locked chest | `Program.Main`, `TreasureChest`, `Room.PlaceChest` | `TreasureChestTests.Chest_BeginsLockedWithContainedTreasureAndRejectsLookalikeKey` |
-| AGB-FR-022 | Release the same Treasure exactly once when opening the chest | `TreasureChest.TryOpen`, `Room.PlaceItem` | `TreasureChestTests.Chest_OpeningReleasesSameItemOnceAndTakeMovesItToPlayer` |
-| AGB-FR-023 | End the game in victory when the designated Treasure is taken | `Program.Main`, `Player.Carries` | `GrueCommandTests` covers victory and opening without taking, `TreasureChestTests` checks object identity |
-| AGB-FR-024 | End the game after a fatal encounter | `Program.Main`, `Player.Defeat`, `Goblin` | `GrueCommandTests` covers fatal Grue and Goblin encounters |
-| AGB-FR-025 | Allow the player to quit the session | QUIT handling in `Program.Main` | `InputTests.NormalizeInput_NullStillMapsToQuit`, Lesson 10 manual QUIT |
-| AGB-RULE-001–003 | Preserve item identities, transfers, and world state | Room contents, player inventory, `TreasureChest` | `ItemTests`, `TakeTests`, `TreasureChestTests` |
-| AGB-RULE-004–005 | Dispatch supported actions to local objects and report unsupported operations | `UseCommand`, `IOpenable`, `IInteractable` | `ItemUseTests`, `TreasureChestTests`, `InteractableTests` |
-| AGB-NFR-001–003 | Provide a text interface, normalize input, and explain command outcomes | `Program.Main`, `Program.NormalizeInput`, `ICommand.HasValidArguments` | `InputTests`, `CommandDispatchTests`, Lesson 10 console checks |
-| AGB-NFR-004 | Exercise the full game's terminal outcomes | [Demonstration routes](README.md#demonstration-routes) and `Program.Main` | Lesson 10 records victory, Grue defeat, Goblin defeat, and QUIT |
-| AGB-NFR-005 | Build, test, and run from the solution | [Solution](AdventureGame1.slnx), [setup instructions](README.md#clone-build-test-and-run) | Lesson 10 records a successful build and 98 passing tests |
-| AGB-NFR-006 | Give contextual narration when the Grue interrupts a command | `ICommand.DescribeInterruptedAttempt`, `Program.Main` | `GrueCommandTests.InterruptedCommands_KeepTheirNarrationAndSkipNormalEffects` |
+## Verification results
 
-## GDD references to confirm
+- The game project built with zero warnings and zero errors using .NET SDK 10.0.100.
+- [The xUnit project](tests/AdventureGame.Tests/AdventureGame.Tests.csproj) ran **100 tests** with zero failures and zero skipped. The earlier Lesson 10 report records 98 tests.
+- Four fresh console runs confirmed victory after taking the Treasure, defeat by the Grue, defeat by the Goblin, and voluntary exit with `QUIT`.
 
-Match the remaining functional references, including AGB-FR-017 through AGB-FR-019, with the official GDD. The implementation and tests already provide evidence for the following behaviors.
+## Requirements
 
-| Behavior | Implementation | Evidence |
+| GDD reference | Behavior | Implementation | Verification evidence | Status |
+| --- | --- | --- | --- | --- |
+| AGB-FR-001 | Connect rooms in a dungeon graph | `Program.Main`, `Room.Connect` | [RoomTests](tests/AdventureGame.Tests/RoomTests.cs), [RoomConnectionTests](tests/AdventureGame.Tests/RoomConnectionTests.cs) | Evidence linked |
+| AGB-FR-002 | Display the current room and its visible contents | `Program.ShowRoom`, `LookCommand`, `GoCommand` | [DoorTests.RoomDisplay_ShowsDoorButConcealsUnlitArchive](tests/AdventureGame.Tests/DoorTests.cs), [GrueCommandTests](tests/AdventureGame.Tests/GrueCommandTests.cs) | Evidence linked |
+| AGB-FR-003 | Move through an available passage | `GoCommand`, `Player.TryMove` | [PlayerTests](tests/AdventureGame.Tests/PlayerTests.cs) round trip, [GrueCommandTests.Door_UnlockAndRoundTrip_PreserveKeyAndDoorState](tests/AdventureGame.Tests/GrueCommandTests.cs) | Evidence linked |
+| AGB-FR-004 | Reject invalid or blocked movement without relocating the player | `Player.TryMove` | [PlayerTests](tests/AdventureGame.Tests/PlayerTests.cs) missing exit and unsupported direction, [DoorTests.TryMove_RejectsClosedDoorWithoutChangingReturnDirection](tests/AdventureGame.Tests/DoorTests.cs) | Evidence linked |
+| AGB-FR-005 | Conceal room details in unlit darkness and show them when illuminated | `Program.ShowRoom`, `Program.HasLight` | [DarknessStateTests](tests/AdventureGame.Tests/DarknessStateTests.cs), [LampTests](tests/AdventureGame.Tests/LampTests.cs), [TreasureChestTests.Chest_IsHiddenInUnlitRoomAndDoesNotEnterItemCollection](tests/AdventureGame.Tests/TreasureChestTests.cs) | Evidence linked |
+| AGB-FR-006 | Interrupt unsafe actions in darkness and allow the entry-route retreat or carried Lamp reactivation | Grue check in `Program.Main`, `Player.ReturnDirection` | [GrueCommandTests](tests/AdventureGame.Tests/GrueCommandTests.cs) covers unsafe input, malformed commands, retreat, alternate exit, and Lamp reactivation | Evidence linked |
+| AGB-FR-007 | Toggle the Lamp and retain illumination while it is active in the room | `Lamp.TryUse`, `Program.HasLight` | [LampTests](tests/AdventureGame.Tests/LampTests.cs) active drop and switch-off, [GrueCommandTests](tests/AdventureGame.Tests/GrueCommandTests.cs) reactivation | Evidence linked |
+| AGB-FR-008 | Store and display multiple collectible items in one room | `Room.PlaceItem`, `Room.Items`, `Program.ShowRoom` | [ItemTests](tests/AdventureGame.Tests/ItemTests.cs) collection checks, Gallery in the demonstration | Evidence linked |
+| AGB-FR-009 | Take a collectible from the current room | `TakeCommand`, `Player.TryTake` | [TakeTests](tests/AdventureGame.Tests/TakeTests.cs) transfer and rejection, [TreasureChestTests](tests/AdventureGame.Tests/TreasureChestTests.cs) | Evidence linked |
+| AGB-FR-010 | Carry and display several items | `Player.Inventory`, `InventoryCommand`, `Program.ShowInventory` | [TakeTests.TryTake_CarriesOriginalItemsFromDifferentRooms](tests/AdventureGame.Tests/TakeTests.cs), console inventory checks | Evidence linked |
+| AGB-FR-011 | Drop an item in the current room | `DropCommand`, `Player.TryDrop` | [TakeTests.TryDrop_PersistsThroughTravelAndCanBeRetaken](tests/AdventureGame.Tests/TakeTests.cs) | Evidence linked |
+| AGB-FR-012 | Use an item carried by the player | `UseCommand`, `Player.FindItem` | [ItemUseTests](tests/AdventureGame.Tests/ItemUseTests.cs) for carried and uncarried items | Evidence linked |
+| AGB-FR-013 | Apply item-specific effects and report unsupported use | `Item.TryUse` and overrides in `Lamp`, `Potion`, and `Weapon` | [ItemUseTests](tests/AdventureGame.Tests/ItemUseTests.cs) for overrides, default behavior, healing, and combat | Evidence linked |
+| AGB-FR-014–016 | Open local doors or containers and enforce their key rules | `OpenCommand`, `IOpenable`, `Door`, `TreasureChest` | [DoorTests](tests/AdventureGame.Tests/DoorTests.cs), [TreasureChestTests](tests/AdventureGame.Tests/TreasureChestTests.cs), Lesson 10 key checks | Evidence linked |
+| AGB-FR-017 | Official requirement text pending | GDD reference pending | See gameplay evidence below | GDD confirmation pending |
+| AGB-FR-018 | Official requirement text pending | GDD reference pending | See gameplay evidence below | GDD confirmation pending |
+| AGB-FR-019 | Official requirement text pending | GDD reference pending | See gameplay evidence below | GDD confirmation pending |
+| AGB-FR-020 | Clear the guarded passage with the Weapon | `Weapon.TryUse`, `Goblin`, `Player.TryMove` | [ItemUseTests.Weapon_DefeatsLocalGoblinAndUnblocksInheritedMovement](tests/AdventureGame.Tests/ItemUseTests.cs) | Evidence linked |
+| AGB-FR-021 | Start with the Treasure in a locked chest | `Program.Main`, `TreasureChest`, `Room.PlaceChest` | [TreasureChestTests.Chest_BeginsLockedWithContainedTreasureAndRejectsLookalikeKey](tests/AdventureGame.Tests/TreasureChestTests.cs) | Evidence linked |
+| AGB-FR-022 | Release the same Treasure exactly once when opening the chest | `TreasureChest.TryOpen`, `Room.PlaceItem` | [TreasureChestTests.Chest_OpeningReleasesSameItemOnceAndTakeMovesItToPlayer](tests/AdventureGame.Tests/TreasureChestTests.cs) | Evidence linked |
+| AGB-FR-023 | End the game in victory when the designated Treasure is taken | `Program.Main`, `Player.Carries` | [GrueCommandTests](tests/AdventureGame.Tests/GrueCommandTests.cs) covers victory and opening without taking, [TreasureChestTests](tests/AdventureGame.Tests/TreasureChestTests.cs) checks object identity | Evidence linked |
+| AGB-FR-024 | End the game after a fatal encounter | `Program.Main`, `Player.Defeat`, `Goblin` | [GrueCommandTests](tests/AdventureGame.Tests/GrueCommandTests.cs) covers fatal Grue and Goblin encounters | Evidence linked |
+| AGB-FR-025 | Allow the player to quit the session | QUIT handling in `Program.Main` | [InputTests.NormalizeInput_NullStillMapsToQuit](tests/AdventureGame.Tests/InputTests.cs), Lesson 10 manual QUIT | Evidence linked |
+| AGB-RULE-001 | Keep each physical item in a valid location throughout play | `Program.Main`, `Room.Items`, `Player.Inventory`, `TreasureChest.ContainedTreasure` | [ItemTests.Room_StoresOriginalReferencesAndRejectsDuplicatePlacement](tests/AdventureGame.Tests/ItemTests.cs), [TreasureChestTests.Chest_OpeningReleasesSameItemOnceAndTakeMovesItToPlayer](tests/AdventureGame.Tests/TreasureChestTests.cs) | Evidence linked |
+| AGB-RULE-002 | Transfer the original item between the room and inventory | `Player.TryTake`, `Player.TryDrop` | [TakeTests.TryTake_WithMatchingNamesTransfersTheFirstReference](tests/AdventureGame.Tests/TakeTests.cs), [TakeTests.TryDrop_PersistsThroughTravelAndCanBeRetaken](tests/AdventureGame.Tests/TakeTests.cs) | Evidence linked |
+| AGB-RULE-003 | Retain world state across commands until an action changes it | `Player.CurrentRoom`, `Room.Items`, `Door`, `Lever`, `Lamp` | [PlayerTests.TryMove_RoundTripPreservesOriginalRoomIdentity](tests/AdventureGame.Tests/PlayerTests.cs), [TakeTests.TryDrop_PersistsThroughTravelAndCanBeRetaken](tests/AdventureGame.Tests/TakeTests.cs), [GrueCommandTests.Lever_PassageAppearsOnlyAfterInteractionAndPersists](tests/AdventureGame.Tests/GrueCommandTests.cs) | Evidence linked |
+| AGB-RULE-004–005 | Dispatch supported actions to local objects and report unsupported operations | `UseCommand`, `IOpenable`, `IInteractable` | [ItemUseTests](tests/AdventureGame.Tests/ItemUseTests.cs), [TreasureChestTests](tests/AdventureGame.Tests/TreasureChestTests.cs), [InteractableTests](tests/AdventureGame.Tests/InteractableTests.cs) | Evidence linked |
+| AGB-NFR-001 | Support play through a text interface | `Program.Main`, `Program.ShowRoom`, `Program.ShowInventory` | Console sessions for victory, Grue defeat, Goblin defeat, and QUIT | Evidence linked |
+| AGB-NFR-002 | Give clear feedback on player actions | `GoCommand`, `OpenCommand`, `UseCommand` | [GrueCommandTests.Door_UnlockAndRoundTrip_PreserveKeyAndDoorState](tests/AdventureGame.Tests/GrueCommandTests.cs), [GrueCommandTests.Items_HealthyPotionAndUnavailableNamedTargetHaveNoEffect](tests/AdventureGame.Tests/GrueCommandTests.cs) | Evidence linked |
+| AGB-NFR-003 | Handle malformed, unknown, or unsupported input safely | `Program.NormalizeInput`, `Program.Main`, `ICommand.HasValidArguments` | [InputTests](tests/AdventureGame.Tests/InputTests.cs), [GrueCommandTests.UnknownVerbInDarkness_IsRejectedAndRetreatStillWorks](tests/AdventureGame.Tests/GrueCommandTests.cs), [GrueCommandTests.Grue_InterceptsUnsafeAttemptsButAllowsMalformedInputAndRetreat](tests/AdventureGame.Tests/GrueCommandTests.cs) | Evidence linked |
+| AGB-NFR-004 | Demonstrate baseline gameplay and terminal outcomes | `Program.Main`, [demonstration routes](README.md#demonstration-routes) | Victory, Grue defeat, Goblin defeat, and QUIT verified in fresh runs. Official baseline order awaits GDD review. | Outcomes verified |
+| AGB-NFR-005 | Build, test, and run the game | [Solution](AdventureGame1.slnx), [setup instructions](README.md#clone-build-test-and-run) | The application built with zero warnings and errors. The test project ran 100 tests with zero failures or skips. | Evidence linked |
+| AGB-NFR-006 | Give contextual narration when the Grue interrupts a command | `ICommand.DescribeInterruptedAttempt`, `Program.Main` | [GrueCommandTests.InterruptedCommands_KeepTheirNarrationAndSkipNormalEffects](tests/AdventureGame.Tests/GrueCommandTests.cs) | Evidence linked |
+
+## Implemented gameplay awaiting GDD references
+
+| Behavior | Implementation | Verification evidence |
 | --- | --- | --- |
-| A local Lever reveals a passage and preserves its state | `InteractCommand`, `Lever`, `Room.Connect` | `LeverTests`, `GrueCommandTests.Lever_PassageAppearsOnlyAfterInteractionAndPersists` |
-| A Goblin wounds the player on a guarded move and can defeat a wounded player | `Goblin`, `Player.TryMove`, `PlayerHealth` | `GoblinTests.GuardedMovement_WoundsThenDefeatsWithoutMoving` |
-| A Potion heals the wounded player and consumes the used instance | `Potion.TryUse`, `Player` | `ItemUseTests.Potion_HealsWoundedPlayerAndConsumesOnlyThatInstance` |
+| A local Lever reveals a passage and preserves its state | `InteractCommand`, `Lever`, `Room.Connect` | [LeverTests](tests/AdventureGame.Tests/LeverTests.cs), [GrueCommandTests.Lever_PassageAppearsOnlyAfterInteractionAndPersists](tests/AdventureGame.Tests/GrueCommandTests.cs) |
+| A Goblin wounds the player on a guarded move and can defeat a wounded player | `Goblin`, `Player.TryMove`, `PlayerHealth` | [GoblinTests.GuardedMovement_WoundsThenDefeatsWithoutMoving](tests/AdventureGame.Tests/GoblinTests.cs) |
+| A Potion heals the wounded player and consumes the used instance | `Potion.TryUse`, `Player` | [ItemUseTests.Potion_HealsWoundedPlayerAndConsumesOnlyThatInstance](tests/AdventureGame.Tests/ItemUseTests.cs) |
