@@ -1,13 +1,23 @@
 # Adventure Game
 
-## Build and run
+## Clone, build, test, and run
 
-From the repository root with the .NET 10 SDK installed:
+Install the .NET 10 SDK, then run these commands in a terminal:
 
+```sh
+git clone --branch lesson-10 https://github.com/angelx3800/AdventureGame1.git
+cd AdventureGame1
+dotnet restore
+dotnet build --no-restore
+dotnet test --no-build
+dotnet run --no-build --project src/AdventureGame
 ```
-dotnet build
-dotnet test
-dotnet run --project src/AdventureGame
+
+To publish a Release build for a computer with the .NET 10 runtime installed:
+
+```sh
+dotnet publish src/AdventureGame -c Release -o ./publish
+dotnet ./publish/AdventureGame.dll
 ```
 
 ## Demonstration routes
