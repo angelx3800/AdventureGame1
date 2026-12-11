@@ -141,6 +141,25 @@ public class GrueCommandTests
 		Assert.Contains("You leave the dungeon.", malformed);
 	}
 
+	[Theory]
+	[InlineData("TAKE LAMP", "You reach into the blackness.", "You take the Lamp.")]
+	[InlineData("USE LAMP", "A heavy movement in the darkness", "You are not carrying LAMP.")]
+	public void DroppedOffLamp_InUnlitArchiveTriggersGrueBeforeTakeOrUse(
+		string command, string interruption, string ordinaryFeedback)
+	{
+		string output = Play(
+			"GO EAST", "TAKE LAMP", "TAKE SPARE LAMP", "USE SPARE LAMP",
+			"GO NORTH", "DROP LAMP", "USE SPARE LAMP", command, "QUIT");
+
+		int drop = output.IndexOf("You drop the Lamp.", StringComparison.Ordinal);
+		int darkness = output.IndexOf("The room falls dark.", StringComparison.Ordinal);
+		int encounter = output.IndexOf(interruption, StringComparison.Ordinal);
+		Assert.True(drop >= 0 && darkness > drop && encounter > darkness);
+		Assert.Contains("A Grue devours you. You have been defeated.", output);
+		Assert.DoesNotContain(ordinaryFeedback, output[(drop + 1)..]);
+		Assert.DoesNotContain("You leave the dungeon.", output);
+	}
+
 	[Fact]
 	public void Lamp_SafeRetreatAfterSwitchOffInArchive()
 	{

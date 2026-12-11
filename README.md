@@ -50,4 +50,26 @@ OPEN TREASURE CHEST
 TAKE TREASURE
 ```
 
-For more observed results, see [Lesson 10 Verification.md](Lesson%2010%20Verification.md).
+### Switched-off Lamp in darkness
+
+Start a fresh game and use the Spare Lamp to light Archive while you drop the
+original Lamp, which starts switched off.
+
+```
+GO EAST
+TAKE LAMP
+TAKE SPARE LAMP
+USE SPARE LAMP
+GO NORTH
+DROP LAMP
+USE SPARE LAMP
+```
+
+The last command switches off the Spare Lamp and Archive falls dark. Enter
+`TAKE LAMP` to demonstrate Grue defeat before the pickup. Restart the game,
+repeat the setup, and enter `USE LAMP` to demonstrate Grue defeat before the
+game checks whether you carry the dropped Lamp.
+
+See [RTM.MD](RTM.MD#baseline-demonstration-coverage) for coverage of all six
+baseline sections and [Lesson 10 Verification.md](Lesson%2010%20Verification.md)
+for earlier verification results.

@@ -29,6 +29,7 @@ public class Program
 		Item copperRing = new Item("Copper Ring", "A small ring with a dull copper finish.");
 		Item brassToken = new Item("Brass Token", "A square brass token etched with a small tower.");
 		Lamp lamp = new Lamp("Lamp", "A sturdy oil lamp with a metal switch.");
+		Lamp spareLamp = new Lamp("Spare Lamp", "A small backup oil lamp.");
 
 		Item ironKey = new Item("Iron Key", "A cold iron key with a square bow.");
 		Door ironDoor = new Door("Iron Door", ironKey);
@@ -36,6 +37,7 @@ public class Program
 		gallery.PlaceItem(oldCoin);
 		gallery.PlaceItem(copperRing);
 		gallery.PlaceItem(lamp);
+		gallery.PlaceItem(spareLamp);
 		archive.PlaceItem(brassToken);
 		archive.PlaceItem(ironKey);
 		gallery.AttachDoor(EAST, ironDoor);
